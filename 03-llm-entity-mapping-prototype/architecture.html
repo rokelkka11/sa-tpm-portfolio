@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI-Powered Entity Mapping Pipeline — Architecture</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ai: #a855f7;
+      --success: #22c55e;
+      --warn: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 40px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .container {
+      max-width: 1100px;
+      width: 100%;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    header h1 {
+      font-size: 26px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .metrics-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 36px;
+    }
+
+    .metric-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px;
+      text-align: center;
+    }
+
+    .metric-value {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .metric-label {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .pipeline {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      position: relative;
+    }
+
+    .stage-row {
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .node {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      flex: 1;
+      min-width: 240px;
+      max-width: 340px;
+      position: relative;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .node:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+
+    .node.ai-node {
+      border-color: rgba(168, 85, 247, 0.5);
+      background: linear-gradient(180deg, rgba(168, 85, 247, 0.08) 0%, var(--card) 100%);
+    }
+
+    .node.success-node {
+      border-color: rgba(34, 197, 94, 0.5);
+    }
+
+    .node.warn-node {
+      border-color: rgba(245, 158, 11, 0.5);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 8px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+    }
+
+    .badge.ai {
+      background: rgba(168, 85, 247, 0.2);
+      color: #d8b4fe;
+    }
+
+    .badge.success {
+      background: rgba(34, 197, 94, 0.15);
+      color: #86efac;
+    }
+
+    .badge.warn {
+      background: rgba(245, 158, 11, 0.15);
+      color: #fcd34d;
+    }
+
+    .node h3 {
+      font-size: 16px;
+      margin-bottom: 8px;
+    }
+
+    .node p {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .tech-tags {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      font-size: 11px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    .arrow-down {
+      text-align: center;
+      color: var(--muted);
+      font-size: 20px;
+      line-height: 1;
+      user-select: none;
+    }
+
+    .branch-label {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: -8px;
+    }
+
+    footer {
+      margin-top: 40px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>AI-Powered Cross-System Entity Mapping Pipeline</h1>
+      <p>Hybrid Architecture: Pre-Filtering + LLM Agent + Confidence Routing + Deterministic Validation</p>
+    </header>
+
+    <div class="metrics-bar">
+      <div class="metric-card">
+        <div class="metric-value">6h → 15m</div>
+        <div class="metric-label">Manual Mapping Time (-95%)</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value">-85%</div>
+        <div class="metric-label">Onboarding Operational Costs</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value">0</div>
+        <div class="metric-label">Schema-Related Prod Incidents</div>
+      </div>
+    </div>
+
+    <div class="pipeline">
+      <!-- Stage 1 -->
+      <div class="stage-row">
+        <div class="node">
+          <span class="badge">1. Ingestion</span>
+          <h3>External Provider Schemas</h3>
+          <p>Raw entity catalogs, status codes, and field definitions ingested from external payment &amp; liquidity providers.</p>
+          <div class="tech-tags">
+            <span class="tag">REST / JSON</span>
+            <span class="tag">CSV / OpenAPI</span>
+          </div>
+        </div>
+
+        <div class="node">
+          <span class="badge">2. Pre-Filtering</span>
+          <h3>Context &amp; Candidate Pruning</h3>
+          <p>Rule-based normalization and vector/keyword pre-filtering to pass only relevant target schema candidates to the LLM.</p>
+          <div class="tech-tags">
+            <span class="tag">Python</span>
+            <span class="tag">Schema Registry</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="arrow-down">↓</div>
+
+      <!-- Stage 2 -->
+      <div class="stage-row">
+        <div class="node ai-node" style="max-width: 700px;">
+          <span class="badge ai">3. AI Core</span>
+          <h3>LLM Entity Mapping &amp; Confidence Scoring Agent</h3>
+          <p>Evaluates candidate pairs against domain business rules, outputs strict structured JSON with mapped fields, reasoning trace, and a normalized confidence score (0.0 – 1.0).</p>
+          <div class="tech-tags">
+            <span class="tag">Structured Outputs (JSON Schema)</span>
+            <span class="tag">Few-Shot Domain Rules</span>
+            <span class="tag">Confidence Score</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="arrow-down">↓</div>
+      <div class="branch-label">Confidence Threshold Routing (Threshold ≥ 0.90)</div>
+
+      <!-- Stage 3 -->
+      <div class="stage-row">
+        <div class="node success-node">
+          <span class="badge success">4A. High Confidence (≥ 0.90)</span>
+          <h3>Auto-Approval Path</h3>
+          <p>High-certainty matches bypass manual review and move directly to automated schema verification.</p>
+          <div class="tech-tags">
+            <span class="tag">Zero-Touch Flow</span>
+          </div>
+        </div>
+
+        <div class="node warn-node">
+          <span class="badge warn">4B. Edge Cases (&lt; 0.90)</span>
+          <h3>Human-in-the-Loop UI</h3>
+          <p>Ambiguous fields or low-confidence mappings are queued with AI reasoning for quick analyst sign-off.</p>
+          <div class="tech-tags">
+            <span class="tag">Analyst Review</span>
+            <span class="tag">Feedback Loop</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="arrow-down">↓</div>
+
+      <!-- Stage 4 -->
+      <div class="stage-row">
+        <div class="node" style="max-width: 700px;">
+          <span class="badge">5. Guardrails &amp; Deployment</span>
+          <h3>Deterministic Validator &amp; Production Config</h3>
+          <p>Strict type checking, referential integrity validation, and dry-run simulation before committing mapping rules to production.</p>
+          <div class="tech-tags">
+            <span class="tag">Pydantic / JSON Validator</span>
+            <span class="tag">PostgreSQL</span>
+            <span class="tag">Audit Log</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      Anonymized Architectural Case Study • Roman Kelkka (System Analyst &amp; Technical PM)
+    </footer>
+  </div>
+</body>
+</html>
